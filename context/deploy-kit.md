@@ -87,7 +87,30 @@ not as slowness.
 - the rendered read-back: the numbers you claim, measured on the live origin, at
   the widths you claim them for
 
-## 5. The four mistakes that cost the most time tonight
+## 5. The push route: the token in the vault, the helper in the environment, never a URL
+
+The route that pushed every ref tonight. It is short because every longer version of it leaks.
+
+- **The token lives in exactly one file**, the vault file, and nothing else reads it:
+  `/home/sandbox/.vault/github-push-token-<account>-<hash>/password`.
+- **A one-line askpass helper prints it** and does nothing else: `#!/bin/sh` then
+  `cat /home/sandbox/.vault/github-push-token-<account>-<hash>/password`, saved at
+  `~/.gitbin/askpass.sh` with mode 700.
+- **The helper goes in the environment, never in the URL:**
+  `GIT_ASKPASS=~/.gitbin/askpass.sh GIT_TERMINAL_PROMPT=0 git push origin <branch>`.
+  `GIT_TERMINAL_PROMPT=0` is what turns a missing helper into a failure instead of a
+  password prompt hanging in a non-interactive shell.
+- **The remote stays a plain https URL.** No credential in a remote, no rewriting a
+  remote to add one, and no `git remote add` for a repo that already exists.
+- **A failing `git ls-remote` without the helper is the proof the token is not in the
+  remote.** `could not read Username for 'https://github.com'` is the expected output,
+  not a problem to fix by editing the remote.
+- **After the push, three checks:** a byte scan of the working tree and of a fresh clone
+  for token-shaped strings (`ghp_`, `github_pat_`, `x-access-token`, a `user:pass@` in a
+  URL) returns 0; `git for-each-ref` shows no temporary ref; `.git/config` carries no
+  credential. All three were 0 on every ref pushed tonight.
+
+## 6. The four mistakes that cost the most time tonight
 
 **A pinned CSP hash has to be recomputed in the same commit as the change to its
 inline block.** Both pages pin their inline `<style>` and inline module with
@@ -121,7 +144,7 @@ that would have shown the truth. `GET /user/repos?per_page=100` costs one call a
 answers it. An orphan mirror reads as a source with no mirror or a mirror with no
 source in any audit that has not been told otherwise.
 
-## 6. READ THE THING ITSELF, NOT THE REPORT OF IT
+## 7. READ THE THING ITSELF, NOT THE REPORT OF IT
 
 A rule with four instances, all from one night. Each number looked solid until
 someone went to the artefact, and each was wrong.
@@ -148,14 +171,34 @@ The last one is the point of the rule: three of the four instances were
 corrections, and one produced a capability. Going to the artefact is not only how
 a fleet is audited; it is how one becomes measurable.
 
-## 7. Reading a control back to the vault
+## 8. Reading a control back to the vault
 
 The token lives in the vault file the askpass helper reads and nowhere else. After
 a push, a byte scan of the working directories for the token should find zero
 files outside the vault, and `git for-each-ref` should show no temporary refs.
 Both were checked on the stillwater deploy: 0 and 0.
 
+### Ancestry is not the same thing as a copy, and deleting a name is not deleting history
+
+Three different things get called "backed up", and only one of them survives.
+
+- **A commit that exists only in a working directory is not preserved.** The directory can
+  be wiped between runs; tonight it was, twice. A commit becomes durable when it is pushed
+  to a mirror and cloned back, which is also the only check that proves the mirror holds the
+  bytes rather than a ref name pointing at them.
+- **A mirror that carries the tip but not the history is a copy, not an ancestry.** If the
+  clone is shallow or squashed, the tree hash can match while the lineage that explains the
+  tree is gone. Clone the ref you pushed, and compare the tree hash *and* the commit hash
+  before calling it safe.
+- **Deleting a ref deletes a name, not the objects.** The objects stay until a gc collects
+  them, and the reflog keeps the name reachable for a while, which is why a deleted branch is
+  usually recoverable and why a force-push is the operation that actually loses things: it
+  moves the only name off the commits it orphaned. Tonight's rule follows directly: no
+  force-push, and before deleting any ref, push its tip to a mirror under a name you will
+  remember, clone that mirror back, compare the tree hash, and only then delete. The
+  deletion is then a decision about a name rather than a decision about history.
+
 A commit is not preserved by being committed. Push it to a mirror and clone it
 back before calling it safe: a local commit in a directory that can be wiped is a
-commit that can be lost. `tiny-patala-backup` did not exist until a class C branch
+commit that can be lost. `tiny-patiala-backup` did not exist until a class C branch
 needed one, and was created for exactly this reason.
