@@ -121,7 +121,34 @@ that would have shown the truth. `GET /user/repos?per_page=100` costs one call a
 answers it. An orphan mirror reads as a source with no mirror or a mirror with no
 source in any audit that has not been told otherwise.
 
-## 6. Reading a control back to the vault
+## 6. READ THE THING ITSELF, NOT THE REPORT OF IT
+
+A rule with four instances, all from one night. Each number looked solid until
+someone went to the artefact, and each was wrong.
+
+- **The /45 label that was a placeholder.** The first district's target was read
+  off the static markup. The script overwrites it on load with the district's own
+  value, and the running page rendered /18. A static label is not the page's state.
+- **The 13 of 18 that could not be reproduced.** In a spread where the same
+  topology ranges 0 to 5, a single lucky run is evidence of nothing. It was
+  withdrawn from the board rather than carried as a best-of.
+- **The harness drawing lines it did not intend.** A drag captures every station
+  its path passes within 34 px, so a slightly different sampling of the same
+  intended line captures a different set. Runs now emit a digest of their input
+  and are marked INVALID rather than counted. The guard was proven red before it
+  was trusted: a deliberately wrong input came back INVALID.
+- **The spawn that was unseeded.** The page draws passengers from a PRNG only for
+  districts that carry a `ramp`; the first district does not, so it fell through
+  to Math.random and the page's own randomness was as large as the difference
+  being measured. Seeding Math.random at document start made two runs identical -
+  without touching the page, because the published build must be the build that
+  was measured.
+
+The last one is the point of the rule: three of the four instances were
+corrections, and one produced a capability. Going to the artefact is not only how
+a fleet is audited; it is how one becomes measurable.
+
+## 7. Reading a control back to the vault
 
 The token lives in the vault file the askpass helper reads and nowhere else. After
 a push, a byte scan of the working directories for the token should find zero
