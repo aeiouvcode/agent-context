@@ -87,7 +87,7 @@ not as slowness.
 - the rendered read-back: the numbers you claim, measured on the live origin, at
   the widths you claim them for
 
-## 5. The three mistakes that cost the most time tonight
+## 5. The four mistakes that cost the most time tonight
 
 **A pinned CSP hash has to be recomputed in the same commit as the change to its
 inline block.** Both pages pin their inline `<style>` and inline module with
@@ -112,6 +112,14 @@ arrives after layout, a font that swaps in. Re-read on resize and on any state
 change that can move the anchor, and re-derive the offset from the element rather
 than caching a number that happened to fit once. This cost a Godot page three
 rounds tonight.
+
+**Before creating a backup mirror, list the account's repos.** A full mirror of
+`tiny-patiala` with about sixty branches already existed; a second repo one letter
+off was created beside it and pushed to before anyone noticed. The same class of
+mistake as reverting against a stale base: an action taken without the one command
+that would have shown the truth. `GET /user/repos?per_page=100` costs one call and
+answers it. An orphan mirror reads as a source with no mirror or a mirror with no
+source in any audit that has not been told otherwise.
 
 ## 6. Reading a control back to the vault
 
