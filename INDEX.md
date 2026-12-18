@@ -40,3 +40,9 @@ before trusting.
 - One file per project in `context/`, lowercase slug.
 - Every context file ends with an `## Open items` section.
 - Grades use PASS / PARTIAL / FAIL / UNTESTED with named evidence.
+
+## Procedures
+
+| Procedure | File | Last updated | What it covers |
+|---|---|---|---|
+| Fleet deploy kit | `context/deploy-kit.md` | 2026-12-18 | The seven gates, the push and read-back sequence, both shipped pages' served hashes and build times, and the three mistakes that cost the most time |
